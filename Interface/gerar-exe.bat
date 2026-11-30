@@ -7,7 +7,7 @@ call mvnw.cmd -q package -DskipTests || goto :erro
 if exist dist rmdir /s /q dist
 "%JAVA_HOME%\bin\jpackage.exe" --type app-image --name "Simulador IRPF" ^
   --input target --main-jar simulador-irpf.jar --main-class br.com.simulador.irpf.Launcher ^
-  --add-modules java.base,java.desktop,java.logging,java.xml,java.prefs,jdk.unsupported,java.net.http,jdk.xml.dom,jdk.localedata ^
+  --add-modules java.base,java.desktop,java.logging,java.xml,java.prefs,jdk.unsupported ^
   --java-options "-Dfile.encoding=UTF-8" --dest dist || goto :erro
 
 echo.

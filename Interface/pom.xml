@@ -11,8 +11,7 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <!-- 25.x: funciona com JDK 23 ou mais novo (no JDK 26+ o jdk.jsobject vem junto com o JavaFX) -->
-    <javafx.version>25.0.1</javafx.version>
+    <javafx.version>21.0.6</javafx.version>
     <junit.version>5.12.1</junit.version>
   </properties>
 
@@ -25,12 +24,6 @@
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-fxml</artifactId>
-      <version>${javafx.version}</version>
-    </dependency>
-    <!-- Mostra a interface em HTML/CSS/JS (WebView) -->
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-web</artifactId>
       <version>${javafx.version}</version>
     </dependency>
     <dependency>
