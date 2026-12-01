@@ -229,14 +229,28 @@ public class IrpfBridge {
         }
     }
 
-    private static double lerSalario(String salario) {
+    /**
+     * Lê o salário no formato brasileiro (4.500,00 ou R$ 4.500,00). Também usado pelo SimuladorController.
+     *
+     * Um único ponto seguido de 1 ou 2 dígitos (ex.: 5500.00 ou 5500.5) é tratado como vírgula decimal,
+     * senão o formato brasileiro leria o ponto como milhar e 5500.00 viraria R$ 550.000,00.
+     */
+    static double lerSalario(String salario) {
         String texto = salario == null ? "" : salario.replace(' ', ' ').replace("R$", "").strip();
         if (texto.isEmpty()) {
             throw new IllegalArgumentException("Informe o salário bruto.");
         }
+        if (texto.matches("\\d+\\.\\d{1,2}")) {
+            texto = texto.replace('.', ',');
+        }
+        // Com ponto de milhar, os grupos precisam ter 3 dígitos (recusa "5.500.00" e "55.00,00")
+        if (texto.contains(".") && !texto.matches("\\d{1,3}(\\.\\d{3})+(,\\d*)?")) {
+            throw new IllegalArgumentException("Salário inválido. Use o formato 4.500,00.");
+        }
         ParsePosition pos = new ParsePosition(0);
         Number valor = NumberFormat.getNumberInstance(PT_BR).parse(texto, pos);
-        if (valor == null || pos.getIndex() != texto.length()) {
+        // isFinite: o formato brasileiro também aceita "NaN" e "∞"
+        if (valor == null || pos.getIndex() != texto.length() || !Double.isFinite(valor.doubleValue())) {
             throw new IllegalArgumentException("Salário inválido. Use o formato 4.500,00.");
         }
         return valor.doubleValue();

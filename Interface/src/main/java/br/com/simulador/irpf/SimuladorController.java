@@ -35,7 +35,6 @@ import javafx.util.StringConverter;
 
 import java.math.RoundingMode;
 import java.text.NumberFormat;
-import java.text.ParsePosition;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -194,7 +193,7 @@ public class SimuladorController {
     // =====================================================================
 
     private void configurarCampos() {
-        campoDependentes.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 99, 0));
+        campoDependentes.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, Pessoa.MAX_DEPENDENTES, 0));
         campoDependentes.setEditable(true);
         // Confirma o valor digitado ao sair do campo, senão o Spinner ignora o texto
         campoDependentes.focusedProperty().addListener((obs, antes, agora) -> {
@@ -372,17 +371,8 @@ public class SimuladorController {
     }
 
     private double lerSalario() {
-        String texto = campoSalario.getText() == null ? "" : campoSalario.getText().strip()
-                .replace("R$", "").strip();
-        if (texto.isEmpty()) {
-            throw new IllegalArgumentException("Informe o salário bruto.");
-        }
-        ParsePosition pos = new ParsePosition(0);
-        Number valor = NumberFormat.getNumberInstance(PT_BR).parse(texto, pos);
-        if (valor == null || pos.getIndex() != texto.length()) {
-            throw new IllegalArgumentException("Salário inválido. Use o formato 4.500,00.");
-        }
-        return valor.doubleValue();
+        // Mesma leitura da interface HTML (aceita 5500.00 como R$ 5.500,00 e recusa "NaN"/"∞")
+        return IrpfBridge.lerSalario(campoSalario.getText());
     }
 
     /** Lê a data digitada (dd/mm/aaaa) ou escolhida no calendário. */

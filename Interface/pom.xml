@@ -96,7 +96,8 @@
         <artifactId>javafx-maven-plugin</artifactId>
         <version>0.0.8</version>
         <configuration>
-          <mainClass>br.com.simulador.irpf/br.com.simulador.irpf.SimuladorApplication</mainClass>
+          <!-- Launcher: abre a interface HTML (mesma entrada do JAR e do .exe) -->
+          <mainClass>br.com.simulador.irpf/br.com.simulador.irpf.Launcher</mainClass>
         </configuration>
       </plugin>
     </plugins>

@@ -2,6 +2,9 @@ package br.com.simulador.irpf;
 
 public class Pessoa {
 
+    /** Limite de dependentes aceito em todas as interfaces (console, JavaFX e HTML). */
+    public static final int MAX_DEPENDENTES = 99;
+
     private String nome;
     private String cpf;
     private double salario;
@@ -35,6 +38,9 @@ public class Pessoa {
     }
 
     public void setSalario(double salario) {
+        if (!Double.isFinite(salario)) {
+            throw new IllegalArgumentException("Salário inválido.");
+        }
         if (salario < 0) {
             throw new IllegalArgumentException("Salário não pode ser negativo.");
         }
@@ -48,6 +54,9 @@ public class Pessoa {
     public void setDependentes(int dependentes) {
         if (dependentes < 0) {
             throw new IllegalArgumentException("Número de dependentes não pode ser negativo.");
+        }
+        if (dependentes > MAX_DEPENDENTES) {
+            throw new IllegalArgumentException("Número de dependentes deve ser no máximo " + MAX_DEPENDENTES + ".");
         }
         this.dependentes = dependentes;
     }
