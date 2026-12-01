@@ -1,4 +1,9 @@
 ### IntelliJ IDEA ###
+# A configuração do projeto vem do pom.xml; cada pessoa gera a sua ao abrir.
+# Só a configuração de execução "Launcher" é compartilhada.
+.idea/*
+!.idea/runConfigurations/
+*.iml
 out/
 !**/src/main/**/out/
 !**/src/test/**/out/
