@@ -14,6 +14,8 @@
     <!-- 25.x: funciona com JDK 23 ou mais novo (no JDK 26+ o jdk.jsobject vem junto com o JavaFX) -->
     <javafx.version>25.0.1</javafx.version>
     <junit.version>5.12.1</junit.version>
+    <!-- Versão mínima do Java exigida pelo JavaFX 25 -->
+    <java.minima>23</java.minima>
   </properties>
 
   <dependencies>
@@ -49,12 +51,38 @@
 
   <build>
     <plugins>
+      <!-- Para antes de compilar se o Java ou o Maven forem antigos demais, com uma mensagem clara -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>3.7.0</version>
+        <executions>
+          <execution>
+            <id>checar-versoes</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>[${java.minima},)</version>
+                  <message>Este projeto precisa do JDK ${java.minima} ou mais novo (recomendado: JDK 25). Instale um JDK novo e aponte o JAVA_HOME para ele.</message>
+                </requireJavaVersion>
+                <requireMavenVersion>
+                  <version>[3.9,)</version>
+                  <message>Use o Maven Wrapper do projeto: ./mvnw (Linux/Mac) ou mvnw.cmd (Windows).</message>
+                </requireMavenVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.13.0</version>
         <configuration>
-          <release>21</release>
+          <release>${java.minima}</release>
         </configuration>
       </plugin>
       <!-- JAR único (com JavaFX dentro) para abrir com duplo clique ou virar .exe -->
