@@ -24,11 +24,6 @@
       <artifactId>javafx-controls</artifactId>
       <version>${javafx.version}</version>
     </dependency>
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-fxml</artifactId>
-      <version>${javafx.version}</version>
-    </dependency>
     <!-- Mostra a interface em HTML/CSS/JS (WebView) -->
     <dependency>
       <groupId>org.openjfx</groupId>

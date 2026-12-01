@@ -27,7 +27,7 @@ import java.util.Locale;
  *   <li>{@code tabelas()} -> JSON com as faixas de INSS/IRRF e os textos das regras</li>
  * </ul>
  * Nenhuma regra é calculada aqui: os valores vêm de Simulacao, DecimoTerceiro, CalculadoraInss e
- * CalculadoraIrpf. Esta classe só valida a entrada (como o SimuladorController) e formata a saída.
+ * CalculadoraIrpf. Esta classe só valida a entrada e formata a saída.
  *
  * A classe e os métodos precisam ser públicos: o WebView os encontra por reflexão.
  */
@@ -115,7 +115,6 @@ public class IrpfBridge {
         }
         j.fechaLista();
 
-        // Mesmos textos da interface JavaFX (SimuladorController.preencherTextos)
         String deducao = moeda(CalculadoraIrpf.DEDUCAO_DEPENDENTE);
         String isento = moeda(CalculadoraIrpf.ISENTO_ATE);
         String redutor = moeda(CalculadoraIrpf.REDUTOR_ATE);
@@ -216,7 +215,7 @@ public class IrpfBridge {
     }
 
     // =====================================================================
-    // Leitura dos campos (mesmas regras e mensagens do SimuladorController)
+    // Leitura dos campos
     // =====================================================================
 
     private static void validar(String campo, Runnable acao) {
@@ -230,8 +229,7 @@ public class IrpfBridge {
     }
 
     /**
-     * Lê o salário no formato brasileiro (4.500,00 ou R$ 4.500,00). Também usado pelo SimuladorController.
-     *
+     * Lê o salário no formato brasileiro (4.500,00 ou R$ 4.500,00).     *
      * Um único ponto seguido de 1 ou 2 dígitos (ex.: 5500.00 ou 5500.5) é tratado como vírgula decimal,
      * senão o formato brasileiro leria o ponto como milhar e 5500.00 viraria R$ 550.000,00.
      */
