@@ -4,6 +4,7 @@
     <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
     <option name="MAIN_CLASS_NAME" value="br.com.simulador.irpf.Launcher" />
     <module name="Interface" />
+    <option name="VM_PARAMETERS" value="--enable-native-access=javafx.graphics,javafx.web" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>
