@@ -1,7 +1,5 @@
 package br.com.simulador.irpf.calculos;
 
-import java.math.BigDecimal;
-
 /**
  * Contribuição ao INSS do empregado (CLT) - alíquotas progressivas, tabela 2026.
  * Cada alíquota incide apenas sobre a parcela do salário dentro da respectiva faixa.
@@ -20,18 +18,16 @@ public class CalculadoraInss {
 
     /** Contribuição do mês, com 2 casas decimais cortadas (sem arredondar). */
     public static double calcular(double salario) {
-        BigDecimal valor = Arredondamento.exato(salario);
-        BigDecimal contribuicao = BigDecimal.ZERO;
-        BigDecimal limiteAnterior = BigDecimal.ZERO;
+        double contribuicao = 0;
+        double limiteAnterior = 0;
 
         for (int i = 0; i < LIMITES.length; i++) {
-            BigDecimal limite = Arredondamento.exato(LIMITES[i]);
-            if (valor.compareTo(limiteAnterior) > 0) {
-                BigDecimal parcela = valor.min(limite).subtract(limiteAnterior);
-                contribuicao = contribuicao.add(parcela.multiply(Arredondamento.exato(ALIQUOTAS[i])));
+            if (salario > limiteAnterior) {
+                double parcela = Math.min(salario, LIMITES[i]) - limiteAnterior;
+                contribuicao += parcela * ALIQUOTAS[i];
             }
-            limiteAnterior = limite;
+            limiteAnterior = LIMITES[i];
         }
-        return Arredondamento.dinheiro(contribuicao);
+        return Arredondamento.duasCasas(contribuicao);
     }
 }

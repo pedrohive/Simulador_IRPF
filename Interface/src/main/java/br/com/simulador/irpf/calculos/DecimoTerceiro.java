@@ -1,7 +1,5 @@
 package br.com.simulador.irpf.calculos;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 
 /**
@@ -63,19 +61,14 @@ public record DecimoTerceiro(double salarioMensal, int mesesTrabalhados, Simulac
         if (mesesTrabalhados < 1 || mesesTrabalhados > MESES_NO_ANO) {
             throw new IllegalArgumentException("Meses trabalhados deve ser de 1 a 12.");
         }
-        BigDecimal bruto = Arredondamento.exato(salarioMensal)
-                .multiply(BigDecimal.valueOf(mesesTrabalhados))
-                .divide(BigDecimal.valueOf(MESES_NO_ANO), 2, RoundingMode.DOWN);
+        double bruto = Arredondamento.duasCasas(salarioMensal * mesesTrabalhados / MESES_NO_ANO);
 
-        Simulacao calculo = Simulacao.calcularDecimoTerceiro(bruto.doubleValue(), dependentes);
+        Simulacao calculo = Simulacao.calcularDecimoTerceiro(bruto, dependentes);
 
-        BigDecimal primeira = bruto.divide(BigDecimal.valueOf(2), 2, RoundingMode.DOWN);
-        BigDecimal segunda = bruto.subtract(primeira)
-                .subtract(Arredondamento.exato(calculo.inss()))
-                .subtract(Arredondamento.exato(calculo.ir()));
+        double primeira = Arredondamento.duasCasas(bruto / 2);
+        double segunda = Arredondamento.centavos(bruto - primeira - calculo.inss() - calculo.ir());
 
-        return new DecimoTerceiro(salarioMensal, mesesTrabalhados, calculo,
-                primeira.doubleValue(), segunda.doubleValue());
+        return new DecimoTerceiro(salarioMensal, mesesTrabalhados, calculo, primeira, segunda);
     }
 
     /** Valor bruto do 13º (proporcional aos meses trabalhados). */

@@ -1,7 +1,5 @@
 package br.com.simulador.irpf.calculos;
 
-import java.math.BigDecimal;
-
 /**
  * Imposto de Renda Retido na Fonte (IRRF) mensal - tabela progressiva 2026.
  *
@@ -40,12 +38,12 @@ public class CalculadoraIrpf {
 
     /** INSS + dedução por dependente. */
     public static double deducoesLegais(double inss, int dependentes) {
-        return Arredondamento.exato(inss).add(deducaoDependentes(dependentes)).doubleValue();
+        return Arredondamento.centavos(inss + deducaoDependentes(dependentes));
     }
 
-    /** Dependentes x dedução por dependente, em decimal exato. */
-    static BigDecimal deducaoDependentes(int dependentes) {
-        return Arredondamento.exato(DEDUCAO_DEPENDENTE).multiply(BigDecimal.valueOf(dependentes));
+    /** Dependentes x dedução por dependente. */
+    static double deducaoDependentes(int dependentes) {
+        return Arredondamento.centavos(DEDUCAO_DEPENDENTE * dependentes);
     }
 
     /** Dedução abatida do salário: a maior entre as deduções legais e o desconto simplificado. */
@@ -72,9 +70,8 @@ public class CalculadoraIrpf {
     }
 
     public static double baseCalculo(double salario, double inss, int dependentes, boolean permiteSimplificado) {
-        BigDecimal base = Arredondamento.exato(salario)
-                .subtract(Arredondamento.exato(deducaoUtilizada(inss, dependentes, permiteSimplificado)));
-        return base.max(BigDecimal.ZERO).doubleValue();
+        double base = Arredondamento.centavos(salario - deducaoUtilizada(inss, dependentes, permiteSimplificado));
+        return Math.max(base, 0);
     }
 
     /** IR do mês, com 2 casas decimais cortadas (sem arredondar). */
@@ -95,21 +92,17 @@ public class CalculadoraIrpf {
         // Faixa por faixa, como o simulador da Receita: cada alíquota incide só sobre a parte da base
         // dentro da sua faixa. Não usa a "parcela a deduzir" porque ela vem arredondada na tabela
         // (908,73 em vez de 908,7215) e, cortando sem arredondar, isso tiraria 1 centavo do imposto.
-        BigDecimal valorBase = Arredondamento.exato(base);
-        BigDecimal imposto = BigDecimal.ZERO;
-        BigDecimal limiteAnterior = BigDecimal.ZERO;
-        for (int i = 0; i < LIMITES.length && valorBase.compareTo(limiteAnterior) > 0; i++) {
-            BigDecimal parteNaFaixa = i == LIMITES.length - 1
-                    ? valorBase.subtract(limiteAnterior)
-                    : valorBase.min(Arredondamento.exato(LIMITES[i])).subtract(limiteAnterior);
-            imposto = imposto.add(parteNaFaixa.multiply(Arredondamento.exato(ALIQUOTAS[i])));
-            if (i < LIMITES.length - 1) {
-                limiteAnterior = Arredondamento.exato(LIMITES[i]);
-            }
+        double imposto = 0;
+        double limiteAnterior = 0;
+        for (int i = 0; i < LIMITES.length && base > limiteAnterior; i++) {
+            // o último limite é Double.MAX_VALUE, então Math.min devolve a própria base
+            double parteNaFaixa = Math.min(base, LIMITES[i]) - limiteAnterior;
+            imposto += parteNaFaixa * ALIQUOTAS[i];
+            limiteAnterior = LIMITES[i];
         }
-        imposto = imposto.subtract(redutor(salario));
+        imposto -= redutor(salario);
 
-        return Arredondamento.dinheiro(imposto.max(BigDecimal.ZERO));
+        return Arredondamento.duasCasas(Math.max(imposto, 0));
     }
 
     public static double aliquotaDaFaixa(double base) {
@@ -122,11 +115,10 @@ public class CalculadoraIrpf {
     }
 
     /** Redução gradual para salários acima de ISENTO_ATE e até REDUTOR_ATE (Lei 15.270/2025). */
-    private static BigDecimal redutor(double salario) {
+    private static double redutor(double salario) {
         if (salario <= REDUTOR_ATE) {
-            return Arredondamento.exato(REDUTOR_FIXO)
-                    .subtract(Arredondamento.exato(REDUTOR_COEF).multiply(Arredondamento.exato(salario)));
+            return REDUTOR_FIXO - REDUTOR_COEF * salario;
         }
-        return BigDecimal.ZERO;
+        return 0;
     }
 }

@@ -33,13 +33,10 @@ public record Simulacao(double salario, int dependentes, boolean inssDescontado,
         double inss = descontarInss ? CalculadoraInss.calcular(salario) : 0;
         double base = CalculadoraIrpf.baseCalculo(salario, inss, dependentes, permiteSimplificado);
         double ir = CalculadoraIrpf.calcular(salario, inss, dependentes, permiteSimplificado);
-        // líquido em decimal exato: com double, 5500 - 571,51 - 190,47 pode virar 4738,0199...
-        double liquido = Arredondamento.exato(salario)
-                .subtract(Arredondamento.exato(inss))
-                .subtract(Arredondamento.exato(ir))
-                .doubleValue();
+        // ajusta ao centavo: com double, 5500 - 571,51 - 190,47 pode virar 4738,0199...
+        double liquido = Arredondamento.centavos(salario - inss - ir);
         return new Simulacao(salario, dependentes, descontarInss, inss,
-                CalculadoraIrpf.deducaoDependentes(dependentes).doubleValue(),
+                CalculadoraIrpf.deducaoDependentes(dependentes),
                 permiteSimplificado && CalculadoraIrpf.usaDescontoSimplificado(inss, dependentes),
                 CalculadoraIrpf.deducaoUtilizada(inss, dependentes, permiteSimplificado),
                 base, CalculadoraIrpf.aliquotaDaFaixa(base), ir, liquido);
